@@ -378,6 +378,12 @@
     "Peace treaty",
     "Mírová smlouva"
   ],
+  "signedInEffect": ["Signed – In Effect", "Podepsáno – V platnosti"],
+  "ended": ["Ended", "Ukončený"],
+  "treatyParty": ["Treaty party", "Smluvní strana"],
+  "ceasefire": ["Ceasefire", "Příměří"],
+  "compensation": ["Compensation obligations", "Závazky k náhradě"],
+  "exchangeStatus": ["Exchange status", "Stav výměny"],
   "breakdown": [
     "Diplomatic breakdown",
     "Přerušení vztahů"

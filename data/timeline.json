@@ -237,5 +237,31 @@
       "en": "The Nether opened to players on 5 December. The server log records players entering and exploring the dimension that day.",
       "cs": "Dne 5. prosince se hráčům otevřel Nether. Herní záznam zachycuje jejich vstup do této dimenze i její průzkum během dne."
     }
+  },
+  {
+    "id": "EVT-014",
+    "eventDate": "2026-12-06",
+    "recordedDate": "2026-12-06",
+    "createdDate": "2026-12-06",
+    "updatedDate": "2026-12-06",
+    "verification": "documented",
+    "status": "current",
+    "related": [
+      "DIP-002",
+      "DIS-002",
+      "ALB-001"
+    ],
+    "sources": [
+      "peace-treaty-2026-12-06"
+    ],
+    "kind": "diplomacy",
+    "title": {
+      "en": "Peace treaty signed",
+      "cs": "Podpis mírové smlouvy"
+    },
+    "description": {
+      "en": "Švýcarské smrčiny and Skupina (bez jmena) signed a peace treaty on 6 December. It took effect immediately, formally ending the raid dispute and requiring both parties to cease hostilities and maintain peaceful relations. The treaty calls for the State to provide 1× Template Upgrade and 32× emeralds, and for the Group to provide 20× diamonds.",
+      "cs": "Švýcarské smrčiny a Skupina (bez jmena) podepsaly 6. prosince mírovou smlouvu. Podpisem vstoupila okamžitě v platnost, formálně ukončila spor a zavázala obě strany k ukončení nepřátelských akcí a udržování mírových vztahů. Stát má podle smlouvy předat 1× Template Upgrade a 32× smaragdů a skupina má předat 20× diamantů."
+    }
   }
 ]

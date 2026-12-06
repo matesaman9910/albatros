@@ -43,41 +43,48 @@
     "createdDate": "2026-12-04",
     "updatedDate": "2026-12-06",
     "verification": "allegation",
-    "status": "current",
+    "status": "ended",
     "related": [
-      "ALB-001"
+      "ALB-001",
+      "DIP-002",
+      "EVT-014"
     ],
     "sources": [
       "conflict-account-2026-12-04",
       "server-chat-2026-12-02",
-      "server-log-2026-12-05"
+      "server-log-2026-12-05",
+      "peace-treaty-2026-12-06"
     ],
     "kind": "dispute",
     "title": {
-      "en": "Raids involving Švýcarské smrčiny and TONIK_CZ’s group",
-      "cs": "Útoky mezi Švýcarskými smrčinami a skupinou hráče TONIK_CZ"
+      "en": "Raid dispute between Švýcarské smrčiny and Skupina (bez jmena)",
+      "cs": "Spor mezi Švýcarskými smrčinami a Skupinou (bez jmena)"
     },
     "description": {
-      "en": "According to the account supplied to the archive, a player group led by TONIK_CZ attacked Švýcarské smrčiny after a disagreement in conversation. The account describes explosions damaging the state’s property and the group placing its flags at the site. Švýcarské smrčiny reportedly retaliated by breaking into the group’s base. The group is an informal player team.",
-      "cs": "Podle popisu poskytnutého archivu zaútočila hráčská skupina vedená hráčem TONIK_CZ na Švýcarské smrčiny po neshodě v rozhovoru. Podle tohoto popisu výbuchy poškodily majetek státu a skupina na místě vztyčila své vlajky. Švýcarské smrčiny v odvetě údajně pronikly do základny skupiny. Jde o neformální hráčský tým."
+      "en": "According to the account supplied to the archive, a player group led by TONIK_CZ attacked Švýcarské smrčiny after a disagreement in conversation. The account describes explosions damaging the state’s property and the group placing its flags at the site. Švýcarské smrčiny reportedly retaliated by breaking into the group’s base. The group is an informal player team. The first report said the group had abandoned its base. On 5 December, players exchanged apologies and one side pledged to leave the other’s base alone. That evening, players reported a further raid, Ledovec115 described it as retaliation, and one participant said the informal truce was over.",
+      "cs": "Podle popisu poskytnutého archivu zaútočila hráčská skupina vedená hráčem TONIK_CZ na Švýcarské smrčiny po neshodě v rozhovoru. Podle tohoto popisu výbuchy poškodily majetek státu a skupina na místě vztyčila své vlajky. Švýcarské smrčiny v odvetě údajně pronikly do základny skupiny. Jde o neformální hráčský tým. Podle prvního hlášení skupina opustila svou základnu. Dne 5. prosince si hráči vyměnili omluvy a jedna strana přislíbila, že druhé nechá základnu na pokoji. Večer hráči hlásili další nájezd, Ledovec115 ho označil za odvetu a jeden z účastníků prohlásil neformální příměří za ukončené."
     },
     "start": null,
-    "end": null,
+    "end": "2026-12-06",
     "participants": [
       "ALB-001"
     ],
+    "otherParty": "Skupina (bez jmena)",
     "causes": {
       "en": "The original account traces the dispute to a disagreement in conversation. On 2 December, Ledovec115 proposed a boundary between the groups’ territories and TONIK_CZ asked about crossing it.",
       "cs": "Podle původního hlášení spor vznikl při rozhovoru. Dne 2. prosince Ledovec115 navrhl hranici mezi územími obou skupin a TONIK_CZ se ptal na možnost průchodu."
     },
     "majorEvents": [
-      "EVT-012"
+      "EVT-012",
+      "EVT-014"
     ],
     "territorialChanges": [],
     "outcome": {
-      "en": "The first report said the group had abandoned its base. On 5 December, players exchanged apologies and one side pledged to leave the other’s base alone. That evening, players reported a further raid, Ledovec115 described it as retaliation, and one participant said the informal truce was over.",
-      "cs": "Podle prvního hlášení skupina opustila svou základnu. Dne 5. prosince si hráči vyměnili omluvy a jedna strana přislíbila, že druhé nechá základnu na pokoji. Večer hráči hlásili další nájezd, Ledovec115 ho označil za odvetu a jeden z účastníků prohlásil neformální příměří za ukončené."
+      "en": "On 6 December, Švýcarské smrčiny and Skupina (bez jmena) formally ended the dispute by signing a peace treaty with an immediate ceasefire and compensation obligations.",
+      "cs": "Dne 6. prosince Švýcarské smrčiny a Skupina (bez jmena) spor formálně ukončily podpisem mírové smlouvy s okamžitým příměřím a závazky k náhradě."
     },
-    "peaceAgreements": []
+    "peaceAgreements": [
+      "DIP-002"
+    ]
   }
 ]

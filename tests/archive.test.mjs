@@ -48,6 +48,24 @@ test('counts and filters follow the records and distinguish a dispute from a for
   assert.equal(nationMatches({ disputed: true }, 'disputed'), true);
 });
 
+test('a signed treaty links its counterpart, the closed dispute and the historical entry', () => {
+  const treaty = data.diplomacy.find(record => record.id === 'DIP-002');
+  const conflict = data.conflicts.find(record => record.id === 'DIS-002');
+  const event = data.timeline.find(record => record.id === 'EVT-014');
+  assert.equal(treaty.status, 'signedInEffect');
+  assert.equal(conflict.status, 'ended');
+  assert.equal(conflict.end, treaty.eventDate);
+  assert.equal(event.eventDate, treaty.eventDate);
+  assert.equal(treaty.otherParty, conflict.otherParty);
+  assert.ok(conflict.participants.includes(treaty.from));
+  assert.ok(conflict.peaceAgreements.includes(treaty.id));
+  assert.ok(event.related.includes(treaty.id) && event.related.includes(conflict.id));
+  assert.ok(treaty.related.includes(event.id) && treaty.related.includes(conflict.id));
+  for (const term of [treaty.terms.ceasefire, ...treaty.terms.compensation, treaty.terms.exchange]) {
+    assert.ok(term.en && term.cs);
+  }
+});
+
 test('historical days follow Prague calendar boundaries', () => {
   const launch = '2026-11-29T00:00:00+01:00';
   assert.equal(elapsedDays('2026-11-29T22:59:59Z', launch, 'Europe/Prague'), 0);

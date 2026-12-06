@@ -26,5 +26,53 @@
       "cs": "Švýcarské smrčiny uznávají samostatnost Republiky dýňového koláče. Jde o jednostranné uznání bez formálního spojenectví, vzájemného uznání či správní ochrany."
     },
     "declaration": "my jako svycarske smrciny uznavaji samostatnost republiky dinoveho kolace"
+  },
+  {
+    "id": "DIP-002",
+    "eventDate": "2026-12-06",
+    "recordedDate": "2026-12-06",
+    "createdDate": "2026-12-06",
+    "updatedDate": "2026-12-06",
+    "verification": "documented",
+    "status": "signedInEffect",
+    "related": [
+      "ALB-001",
+      "DIS-002",
+      "EVT-014"
+    ],
+    "sources": [
+      "peace-treaty-2026-12-06"
+    ],
+    "kind": "peace",
+    "from": "ALB-001",
+    "otherParty": "Skupina (bez jmena)",
+    "title": {
+      "en": "Peace treaty between Švýcarské smrčiny and Skupina (bez jmena)",
+      "cs": "Mírová smlouva mezi Švýcarskými smrčinami a Skupinou (bez jmena)"
+    },
+    "description": {
+      "en": "Švýcarské smrčiny and Skupina (bez jmena) signed a peace treaty on 6 December 2026. The agreement took effect upon signing and formally concluded the raid dispute between the two parties.",
+      "cs": "Švýcarské smrčiny a Skupina (bez jmena) podepsaly 6. prosince 2026 mírovou smlouvu. Smlouva vstoupila v platnost podpisem a formálně ukončila spor mezi oběma stranami."
+    },
+    "terms": {
+      "ceasefire": {
+        "en": "The parties agreed to an immediate ceasefire, an end to all attacks and hostile actions against each other, and a commitment to maintain peaceful relations.",
+        "cs": "Obě strany se dohodly na okamžitém příměří, ukončení všech vzájemných útoků a nepřátelských akcí a zavázaly se udržovat mírové vztahy."
+      },
+      "compensation": [
+        {
+          "en": "Švýcarské smrčiny agreed to provide Skupina (bez jmena) with 1× Template Upgrade and 32× emeralds.",
+          "cs": "Švýcarské smrčiny se zavázaly předat Skupině (bez jmena) 1× Template Upgrade a 32× smaragdů."
+        },
+        {
+          "en": "Skupina (bez jmena) agreed to provide Švýcarské smrčiny with 20× diamonds.",
+          "cs": "Skupina (bez jmena) se zavázala předat Švýcarským smrčinám 20× diamantů."
+        }
+      ],
+      "exchange": {
+        "en": "The exchange was reported to have taken place before signing. Independent confirmation is pending.",
+        "cs": "Podle dodané zprávy proběhla výměna ještě před podpisem. Nezávislé potvrzení zatím chybí."
+      }
+    }
   }
 ]

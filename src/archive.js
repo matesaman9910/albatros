@@ -71,10 +71,10 @@ const recordList = entries => entries.length ? '<ul class="record-list">' + entr
 const quote = record => record.declaration ? '<h3>' + escape(t('original')) + '</h3><blockquote lang="cs">' + escape(record.declaration) + '</blockquote>' : '';
 const sourceList = record => '<details class="record-sources"><summary>' + escape(t('sources')) + '</summary>' +
   listed(record.sources, id => escape(local(sources[id]))) + '</details>';
-const details = record => say(local(record.description)) + quote(record) + facts([
+const details = (record, supplemental = '') => say(local(record.description)) + quote(record) + facts([
   ['recorded', time(record.recordedDate)], ['happened', time(record.eventDate)],
   ['status', badge(t(record.status))],
-]) + (record.related?.length ? '<h3>' + escape(t('related')) + '</h3>' + listed(record.related) : '') + sourceList(record);
+]) + supplemental + (record.related?.length ? '<h3>' + escape(t('related')) + '</h3>' + listed(record.related) : '') + sourceList(record);
 
 function liveMapLink(label = t('liveMap')) {
   return '<a class="button live-map-link" href="' + escape(site.liveMap) +
@@ -228,25 +228,35 @@ function swatch(record) {
 
 function recordCard(record, selected) {
   const kind = record.kind ? badge(t(record.kind === 'recognition' ? 'recognitionType' : record.kind)) : '';
+  const status = record.status === 'current' ? '' : badge(t(record.status), record.status);
   let supplemental = '';
   if (records.get(record.id).group === 'conflicts') {
-    supplemental = facts([['participants', listed(record.participants)], ['start', time(record.start)], ['end', time(record.end)],
+    const participants = [...(record.participants ?? []), ...(record.otherParty ? [record.otherParty] : [])];
+    supplemental = facts([['participants', listed(participants, party => records.has(party) ? recordLink(party) : escape(party))], ['start', time(record.start)], ['end', time(record.end)],
       ['causes', escape(local(record.causes))], ['majorEvents', listed(record.majorEvents)], ['territorialChanges', listed(record.territorialChanges, item => escape(local(item)))],
       ['outcome', escape(local(record.outcome))], ['peaceAgreements', listed(record.peaceAgreements)]]);
+  } else if (record.kind === 'peace' && record.terms) {
+    const { ceasefire, compensation, exchange } = record.terms;
+    supplemental = '<h3>' + escape(t('ceasefire')) + '</h3>' + say(local(ceasefire)) +
+      '<h3>' + escape(t('compensation')) + '</h3>' + listed(compensation, item => escape(local(item))) +
+      '<h3>' + escape(t('exchangeStatus')) + '</h3>' + say(local(exchange));
   }
   return '<details class="glass record" ' + (selected ? 'open' : '') + '><summary><span class="record-title">' +
     escape(title(record)) + '<small>' + escape(record.id) + ' · ' + time(record.recordedDate) +
     (records.get(record.id).group === 'timeline' ? ' · ' + escape(t('day') + ' ' + elapsedDays(record.recordedDate + 'T12:00:00Z', site.launch, site.timezone)) : '') +
-    '</small></span><span class="metadata">' + kind + badge(t(record.verification)) + '</span></summary><div class="record-body">' +
-    details(record) + supplemental + '</div></details>';
+    '</small></span><span class="metadata">' + kind + status + badge(t(record.verification)) + '</span></summary><div class="record-body">' +
+    details(record, supplemental) + '</div></details>';
 }
 
 function relations() {
-  const items = diplomacy.filter(record => record.from && record.to);
-  return section('relations', items.length ? '<ul class="relations">' + items.map(record =>
-    '<li><div><small>' + escape(t('from')) + '</small>' + recordLink(record.from) + '</div><div class="relation-type">' +
-    link('diplomacy', record.id, t(record.kind === 'recognition' ? 'recognitionType' : record.kind)) + '</div><div><small>' +
-    escape(t('to')) + '</small>' + recordLink(record.to) + '</div></li>').join('') + '</ul>' : empty());
+  const items = newest(diplomacy).filter(record => record.from && (record.to || record.otherParty));
+  return section('relations', items.length ? '<ul class="relations">' + items.map(record => {
+    const treaty = record.kind === 'peace';
+    const name = record.to ? recordLink(record.to) : escape(record.otherParty);
+    return '<li><div><small>' + escape(t(treaty ? 'treatyParty' : 'from')) + '</small>' + recordLink(record.from) +
+      '</div><div class="relation-type">' + link('diplomacy', record.id, t(record.kind === 'recognition' ? 'recognitionType' : record.kind)) +
+      '</div><div><small>' + escape(t(treaty ? 'treatyParty' : 'to')) + '</small>' + name + '</div></li>';
+  }).join('') + '</ul>' : empty());
 }
 
 function mapView(id) {
