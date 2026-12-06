@@ -41,14 +41,16 @@
     "eventDate": null,
     "recordedDate": "2026-12-04",
     "createdDate": "2026-12-04",
-    "updatedDate": "2026-12-04",
+    "updatedDate": "2026-12-06",
     "verification": "allegation",
     "status": "current",
     "related": [
       "ALB-001"
     ],
     "sources": [
-      "conflict-account-2026-12-04"
+      "conflict-account-2026-12-04",
+      "server-chat-2026-12-02",
+      "server-log-2026-12-05"
     ],
     "kind": "dispute",
     "title": {
@@ -65,16 +67,16 @@
       "ALB-001"
     ],
     "causes": {
-      "en": "A reported disagreement in conversation.",
-      "cs": "Podle hlášení spor vznikl při rozhovoru."
+      "en": "The original account traces the dispute to a disagreement in conversation. On 2 December, Ledovec115 proposed a boundary between the groups’ territories and TONIK_CZ asked about crossing it.",
+      "cs": "Podle původního hlášení spor vznikl při rozhovoru. Dne 2. prosince Ledovec115 navrhl hranici mezi územími obou skupin a TONIK_CZ se ptal na možnost průchodu."
     },
     "majorEvents": [
       "EVT-012"
     ],
     "territorialChanges": [],
     "outcome": {
-      "en": "At the time of the report, the group had reportedly abandoned its base.",
-      "cs": "V době hlášení skupina údajně opustila svou základnu."
+      "en": "The first report said the group had abandoned its base. On 5 December, players exchanged apologies and one side pledged to leave the other’s base alone. That evening, players reported a further raid, Ledovec115 described it as retaliation, and one participant said the informal truce was over.",
+      "cs": "Podle prvního hlášení skupina opustila svou základnu. Dne 5. prosince si hráči vyměnili omluvy a jedna strana přislíbila, že druhé nechá základnu na pokoji. Večer hráči hlásili další nájezd, Ledovec115 ho označil za odvetu a jeden z účastníků prohlásil neformální příměří za ukončené."
     },
     "peaceAgreements": []
   }

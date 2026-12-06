@@ -22,5 +22,13 @@
   "conflict-account-2026-12-04": {
     "en": "Account of the conflict supplied for the ALBATROS archive, 4 December 2026",
     "cs": "Popis konfliktu poskytnutý pro archiv ALBATROS, 4. prosince 2026"
+  },
+  "server-chat-2026-12-02": {
+    "en": "ALBATROS in-game public chat, 2 December 2026",
+    "cs": "Veřejný herní chat ALBATROSU, 2. prosince 2026"
+  },
+  "server-log-2026-12-05": {
+    "en": "ALBATROS gameplay records and public chat, 5 December 2026",
+    "cs": "Herní záznamy a veřejný chat ALBATROSU, 5. prosince 2026"
   }
 }

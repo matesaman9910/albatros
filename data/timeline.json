@@ -215,5 +215,27 @@
       "en": "The archive received an account of an attack on Švýcarské smrčiny and a retaliatory raid. TONIK_CZ’s group reportedly abandoned its base after the retaliation.",
       "cs": "Archiv obdržel zprávu o útoku na Švýcarské smrčiny a následné odvetě. Skupina hráče TONIK_CZ po odvetě údajně opustila svou základnu."
     }
+  },
+  {
+    "id": "EVT-013",
+    "eventDate": "2026-12-05",
+    "recordedDate": "2026-12-05",
+    "createdDate": "2026-12-06",
+    "updatedDate": "2026-12-06",
+    "verification": "documented",
+    "status": "current",
+    "related": [],
+    "sources": [
+      "server-log-2026-12-05"
+    ],
+    "kind": "server",
+    "title": {
+      "en": "The Nether opens",
+      "cs": "Otevření Netheru"
+    },
+    "description": {
+      "en": "The Nether opened to players on 5 December. The server log records players entering and exploring the dimension that day.",
+      "cs": "Dne 5. prosince se hráčům otevřel Nether. Herní záznam zachycuje jejich vstup do této dimenze i její průzkum během dne."
+    }
   }
 ]
