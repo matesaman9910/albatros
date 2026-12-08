@@ -20,10 +20,9 @@ export const rulebook = {
         ],
       },
       {
-        title: 'Pozvánky, účty a obcházení přístupu',
-        text: 'Každého nového hráče musí předem schválit administrace. Je zakázáno vydávat se za jiného hráče, přihlašovat se pod jeho identitou, půjčovat účet zabanovanému hráči nebo obcházet omezení přes jiný účet.',
+        title: 'Připojení, účty a obcházení banu',
+        text: 'Noví hráči se mohou připojit bez předchozího souhlasu administrace. Kamarády můžete pozvat přímo. Je zakázáno vydávat se za jiného hráče, přihlašovat se pod jeho identitou, půjčovat účet zabanovanému hráči nebo obcházet ban přes jiný účet.',
         examples: [
-          'Kamaráda můžete navrhnout administraci. S připojením počká na její souhlas.',
           'Přihlášení přes druhý účet během banu je další porušení. Administrace může takový účet zablokovat, aby původní ban zůstal účinný.',
         ],
       },
@@ -111,10 +110,9 @@ export const rulebook = {
         ],
       },
       {
-        title: 'Invites, accounts and access restrictions',
-        text: 'Staff must approve new players before they join. Impersonating another player, signing in under their identity, lending an account to a banned player or bypassing restrictions through another account is prohibited.',
+        title: 'Joining, accounts and ban evasion',
+        text: 'New players can join without prior staff approval. You can invite friends directly. Impersonating another player, signing in under their identity, lending an account to a banned player or evading a ban through another account is prohibited.',
         examples: [
-          'You can recommend a friend to staff. Your friend must wait for approval before joining.',
           'Joining on a second account during a ban is a separate violation. Staff may block that account to enforce the original ban.',
         ],
       },
