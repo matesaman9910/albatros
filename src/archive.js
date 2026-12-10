@@ -98,11 +98,11 @@ function overview() {
     escape(t('philosophy')) + '</h2>' + say(t('philosophyText')) + '</section></div>';
 }
 
-function renderEventIsland() {
+function renderEventIsland(featuredEvent) {
   disposeIsland?.();
   const island = document.querySelector('#event-island');
   const now = Date.now();
-  const event = events.filter(record => Date.parse(record.startsAt) > now)
+  const event = events.filter(record => record !== featuredEvent && Date.parse(record.startsAt) > now)
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
   island.hidden = !event;
   island.innerHTML = event ? '<a href="' + url('events', event.id) + '" data-event-start="' + escape(event.startsAt) +
@@ -111,7 +111,7 @@ function renderEventIsland() {
     ['days', 'hours', 'minutes', 'seconds'].map((unit, index) =>
       (index === 0 ? '' : '<span aria-hidden="true">:</span>') + '<span data-unit="' + unit + '"></span>').join('') +
     '</span></a>' : '';
-  disposeIsland = event ? wireEventCountdowns(island, renderEventIsland) : undefined;
+  disposeIsland = event ? wireEventCountdowns(island, () => renderEventIsland(featuredEvent)) : undefined;
 }
 
 function latest() {
@@ -121,11 +121,28 @@ function latest() {
 }
 
 
-function eventsView() {
+function eventDate(startsAt) {
   const format = new Intl.DateTimeFormat(copy[language].locale, {
     dateStyle: 'full', timeStyle: 'short', timeZone: site.timezone,
   });
+  return '<p class="event-date"><time datetime="' + escape(startsAt) + '">' +
+    escape(format.format(new Date(startsAt))) + '</time> · ' + escape(t('pragueTime')) + '</p>';
+}
+
+function eventTimer() {
   const units = [['days', 'eventDays'], ['hours', 'eventHours'], ['minutes', 'eventMinutes'], ['seconds', 'eventSeconds']];
+  return '<dl class="event-countdown" data-countdown role="timer" aria-live="off" hidden>' +
+    units.map(([unit, label]) => '<div><dt>' + escape(t(label)) + '</dt><dd data-unit="' + unit + '"></dd></div>').join('') +
+    '</dl>';
+}
+
+function eventOverview(event) {
+  return '<section class="hero event-hero" data-event-start="' + escape(event.startsAt) + '" aria-labelledby="featured-event-title">' +
+    '<h1 id="featured-event-title">' + escape(local(event.title)) + '</h1>' +
+    eventDate(event.startsAt) + eventTimer() + link('events', event.id, t('navEvents'), 'button') + '</section>';
+}
+
+function eventsView() {
   const now = Date.now();
   const ordered = [...events].sort((a, b) => {
     const first = Date.parse(a.startsAt);
@@ -135,12 +152,8 @@ function eventsView() {
   return heading(t('events')) + (ordered.length ? ordered.map(event =>
     '<article class="glass event-card' + (event.image ? ' event-card--illustrated' : '') + '" id="' + escape(event.id) +
     '" data-event-start="' + escape(event.startsAt) + '"><div class="event-info"><h2>' + escape(local(event.title)) +
-    '</h2><p class="event-date"><time datetime="' + escape(event.startsAt) +
-    '">' + escape(format.format(new Date(event.startsAt))) + '</time> · ' + escape(t('pragueTime')) + '</p>' +
-    say(local(event.description)) +
-    '<dl class="event-countdown" data-countdown role="timer" aria-live="off" hidden>' +
-    units.map(([unit, label]) => '<div><dt>' + escape(t(label)) + '</dt><dd data-unit="' + unit + '"></dd></div>').join('') +
-    '</dl><p data-elapsed role="status" hidden>' + escape(t('eventElapsed')) + '</p></div>' +
+    '</h2>' + eventDate(event.startsAt) + say(local(event.description)) + eventTimer() +
+    '<p data-elapsed role="status" hidden>' + escape(t('eventElapsed')) + '</p></div>' +
     (event.image ? '<img class="event-art" src="' + escape(asset(event.image)) + '" alt="" width="720" height="900" decoding="async">' : '') +
     '</article>'
   ).join('') : empty('eventEmpty'));
@@ -350,13 +363,15 @@ function render(focus = false) {
   disposeEvents?.();
   disposeEvents = undefined;
   const [page, id] = route();
+  const featuredEvent = page === 'overview' &&
+    events.find(event => event.featureOnHome && Date.parse(event.startsAt) > Date.now());
   labelMotion();
   const ui = copy[language];
   const current = records.get(id)?.group === page ? records.get(id).record : null;
   document.documentElement.lang = language;
   sound.render(language);
   renderWarAlert(language);
-  document.title = (current ? title(current) : t(page)) + ' · ALBATROS';
+  document.title = (featuredEvent ? local(featuredEvent.title) : current ? title(current) : t(page)) + ' · ALBATROS';
   document.querySelector('#skip').textContent = t('skip');
   document.querySelector('#languages').setAttribute('aria-label', ui.language);
   document.querySelectorAll('[data-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
@@ -369,7 +384,7 @@ function render(focus = false) {
   footer.textContent = 'ALBATROS · ' + t('footer');
 
   let html;
-  if (page === 'overview') html = overview();
+  if (page === 'overview') html = featuredEvent ? eventOverview(featuredEvent) : overview();
   if (page === 'rules') html = ruleView();
   if (page === 'staff') html = staffView();
   if (page === 'events') html = eventsView();
@@ -384,6 +399,8 @@ function render(focus = false) {
   if (page === 'timeline') html = heading(t(page)) + toolbar(['server', 'political', 'diplomacy', 'conflicts', 'technology', 'community']);
   main.innerHTML = html;
   main.dataset.section = page;
+  renderEventIsland(featuredEvent);
+  if (featuredEvent) disposeEvents = wireEventCountdowns(main, render);
 
   if (page === 'nations' && !current) searchable(newest(nations), matching =>
     matching.length ? '<div class="cards">' + matching.map(nationCard).join('') + '</div>' : empty(), nationMatches);
@@ -444,11 +461,9 @@ document.querySelector('#languages').addEventListener('click', event => {
   language = next;
   try { localStorage.setItem('albatros-language', next); } catch { /* Optional storage. */ }
   render();
-  renderEventIsland();
 });
 window.addEventListener('hashchange', () => render(true));
 render();
-renderEventIsland();
 
 let setPanoramaPaused;
 let loadingPanorama = false;

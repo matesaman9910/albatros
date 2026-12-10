@@ -169,6 +169,16 @@ figcaption { margin-top: .52rem; color: var(--muted); font-size: .875rem; }
 .event-countdown div + div { border-inline-start: 1px solid var(--line); }
 .event-countdown dt { color: var(--muted); font-size: clamp(.72rem, 1.5vw, .92rem); }
 .event-countdown dd { margin: 0; font: 600 clamp(2.05rem, 6vw, 5.2rem) / 1 var(--mono); font-variant-numeric: tabular-nums; }
+.event-hero { gap: clamp(.85rem, 2.5vw, 1.65rem); text-shadow: 0 2px 18px #111216; }
+.event-hero h1 { font-size: clamp(2.4rem, 8vw, 6.1rem); }
+.event-hero .event-countdown {
+  width: min(100%, 46rem);
+  margin: 0;
+  padding-block: clamp(.9rem, 2.6vw, 1.8rem);
+  border-block: 1px solid var(--line);
+}
+.event-hero .event-countdown dd { font-size: clamp(1.72rem, 7.6vw, 6.3rem); }
+.event-hero .button { margin-top: .2rem; }
 .event-card .event-art {
   display: block;
   width: 100%;

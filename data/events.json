@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "id": "end-opening",
+    "startsAt": "2026-12-13T16:00:00+01:00",
+    "featureOnHome": true,
+    "title": {
+      "cs": "Otevření Endu",
+      "en": "The End Opens"
+    },
+    "description": {
+      "cs": "Plánované zpřístupnění dimenze End na serveru ALBATROS.",
+      "en": "The scheduled opening of the End dimension on ALBATROS."
+    }
+  }
+]
