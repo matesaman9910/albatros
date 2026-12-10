@@ -46,7 +46,7 @@ const t = key => words[key]?.[language === 'en' ? 0 : 1] ?? key;
 const local = value => typeof value === 'string' || typeof value === 'number' ? value : value?.[language] ?? t('unknown');
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const asset = path => import.meta.env.BASE_URL + path;
-const sound = startSiteSound(document.querySelector('#site-sound'));
+const sound = startSiteSound(document.querySelector('#site-sound'), asset('clock-tick.wav'));
 const renderWarAlert = startWarAlert(asset('war-status.json'), sound.warCue);
 const url = (group, id) => '#' + group + (id ? '/' + encodeURIComponent(id) : '');
 const link = (group, id, label, style = '') => '<a class="' + escape(style) + '" href="' + url(group, id) + '">' + escape(label) + '</a>';
@@ -111,7 +111,7 @@ function renderEventIsland(featuredEvent) {
     ['days', 'hours', 'minutes', 'seconds'].map((unit, index) =>
       (index === 0 ? '' : '<span aria-hidden="true">:</span>') + '<span data-unit="' + unit + '"></span>').join('') +
     '</span></a>' : '';
-  disposeIsland = event ? wireEventCountdowns(island, () => renderEventIsland(featuredEvent)) : undefined;
+  disposeIsland = event ? wireEventCountdowns(island, { onElapsed: () => renderEventIsland(featuredEvent) }) : undefined;
 }
 
 function latest() {
@@ -137,7 +137,7 @@ function eventTimer() {
 }
 
 function eventOverview(event) {
-  return '<section class="hero event-hero" data-event-start="' + escape(event.startsAt) + '" aria-labelledby="featured-event-title">' +
+  return '<section class="hero event-hero" data-event-start="' + escape(event.startsAt) + '" data-event-sound aria-labelledby="featured-event-title">' +
     '<h1 id="featured-event-title">' + escape(local(event.title)) + '</h1>' +
     eventDate(event.startsAt) + eventTimer() + link('events', event.id, t('navEvents'), 'button') + '</section>';
 }
@@ -151,7 +151,8 @@ function eventsView() {
   });
   return heading(t('events')) + (ordered.length ? ordered.map(event =>
     '<article class="glass event-card' + (event.image ? ' event-card--illustrated' : '') + '" id="' + escape(event.id) +
-    '" data-event-start="' + escape(event.startsAt) + '"><div class="event-info"><h2>' + escape(local(event.title)) +
+    '" data-event-start="' + escape(event.startsAt) + '"' + (event.featureOnHome ? ' data-event-sound' : '') +
+    '><div class="event-info"><h2>' + escape(local(event.title)) +
     '</h2>' + eventDate(event.startsAt) + say(local(event.description)) + eventTimer() +
     '<p data-elapsed role="status" hidden>' + escape(t('eventElapsed')) + '</p></div>' +
     (event.image ? '<img class="event-art" src="' + escape(asset(event.image)) + '" alt="" width="720" height="900" decoding="async">' : '') +
@@ -400,7 +401,7 @@ function render(focus = false) {
   main.innerHTML = html;
   main.dataset.section = page;
   renderEventIsland(featuredEvent);
-  if (featuredEvent) disposeEvents = wireEventCountdowns(main, render);
+  if (featuredEvent) disposeEvents = wireEventCountdowns(main, { onElapsed: render, onTick: sound.countdownTick });
 
   if (page === 'nations' && !current) searchable(newest(nations), matching =>
     matching.length ? '<div class="cards">' + matching.map(nationCard).join('') + '</div>' : empty(), nationMatches);
@@ -413,7 +414,7 @@ function render(focus = false) {
   main.querySelector('#snapshot')?.addEventListener('change', event => { location.hash = url('map', event.target.value); });
   if (page === 'map') disposeMap = wireMap(main);
   if (page === 'events') {
-    disposeEvents = wireEventCountdowns(main);
+    disposeEvents = wireEventCountdowns(main, { onTick: sound.countdownTick });
     const card = id && document.getElementById(id);
     if (card?.matches('.event-card') && focus) {
       card.tabIndex = -1;

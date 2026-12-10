@@ -6,11 +6,13 @@ const labels = {
   en: { sound: 'Site sounds', mute: 'Mute sounds', unmute: 'Enable sounds' },
 };
 
-export function startSiteSound(button) {
+export function startSiteSound(button, tickUrl) {
   let muted = false;
   let language = document.documentElement.lang;
   let audio;
   let output;
+  let tickSample;
+  let tickRequest;
   try { muted = localStorage.getItem(storageKey) === 'true'; } catch { /* Optional storage. */ }
 
   function render(nextLanguage = language) {
@@ -52,6 +54,23 @@ export function startSiteSound(button) {
     });
   }
 
+  function countdownTick() {
+    if (muted || audio?.state !== 'running') return;
+    if (!tickSample) {
+      tickRequest ??= fetch(tickUrl).then(response => {
+        if (!response.ok) throw new Error('Clock sample unavailable');
+        return response.arrayBuffer();
+      }).then(bytes => audio.decodeAudioData(bytes)).then(buffer => { tickSample = buffer; })
+        .catch(() => { /* Keep the countdown working if audio is unavailable. */ });
+      return;
+    }
+    const source = audio.createBufferSource();
+    source.buffer = tickSample;
+    source.connect(output);
+    source.onended = () => source.disconnect();
+    source.start();
+  }
+
   document.addEventListener('click', event => {
     if (!button.contains(event.target)) void unlock();
   }, { capture: true });
@@ -66,6 +85,7 @@ export function startSiteSound(button) {
 
   return {
     render,
+    countdownTick,
     warCue(previous, next) { play(next < previous ? [370, 555] : [555, 370], .15, .055); },
   };
 }

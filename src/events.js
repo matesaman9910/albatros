@@ -8,30 +8,37 @@ export function timeRemaining(startsAt, now) {
   };
 }
 
-export function wireEventCountdowns(container, onElapsed) {
+export function wireEventCountdowns(container, { onElapsed, onTick } = {}) {
   const events = [...container.querySelectorAll('[data-event-start]')].map(card => ({
     startsAt: card.dataset.eventStart,
     countdown: card.querySelector('[data-countdown]'),
     elapsed: card.querySelector('[data-elapsed]'),
+    audible: card.hasAttribute('data-event-sound'),
   }));
-  function tick() {
+  function tick(playTick) {
     const now = Date.now();
     let pending = false;
-    for (const { startsAt, countdown, elapsed } of events) {
+    let audible = false;
+    for (const event of events) {
+      const { startsAt, countdown, elapsed } = event;
       const started = Date.parse(startsAt) <= now;
       countdown.hidden = started;
       if (elapsed) elapsed.hidden = !started;
       if (started) continue;
       pending = true;
-      for (const [unit, value] of Object.entries(timeRemaining(startsAt, now))) {
+      const remaining = timeRemaining(startsAt, now);
+      if (event.audible && event.seconds !== remaining.seconds) audible = true;
+      event.seconds = remaining.seconds;
+      for (const [unit, value] of Object.entries(remaining)) {
         countdown.querySelector('[data-unit="' + unit + '"]').textContent = String(value).padStart(2, '0');
       }
     }
+    if (playTick && audible && !document.hidden) onTick?.();
     return pending;
   }
   let timer;
   const update = () => {
-    if (tick()) timer = window.setTimeout(update, 1000 - Date.now() % 1000);
+    if (tick(timer !== undefined)) timer = window.setTimeout(update, 1000 - Date.now() % 1000);
     else if (onElapsed) timer = window.setTimeout(onElapsed, 0);
   };
   update();
