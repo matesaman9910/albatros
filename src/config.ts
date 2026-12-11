@@ -15,9 +15,6 @@ export const staff = [
     reports: [
       {
         role: 'administrator', username: 'matesaman9910', skin: 'staff/matesaman9910-skin.png',
-        reports: [
-          { role: 'gameAdministrator', username: 'A111Vojta', avatar: 'staff/a111vojta-head.png' },
-        ],
       },
     ],
   },
