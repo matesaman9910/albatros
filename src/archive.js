@@ -98,11 +98,11 @@ function overview() {
     escape(t('philosophy')) + '</h2>' + say(t('philosophyText')) + '</section></div>';
 }
 
-function renderEventIsland(featuredEvent) {
+function renderEventIsland(hasPageCountdown) {
   disposeIsland?.();
   const island = document.querySelector('#event-island');
   const now = Date.now();
-  const event = events.filter(record => record !== featuredEvent && Date.parse(record.startsAt) > now)
+  const event = hasPageCountdown ? undefined : events.filter(record => Date.parse(record.startsAt) > now)
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
   island.hidden = !event;
   island.innerHTML = event ? '<a href="' + url('events', event.id) + '" data-event-start="' + escape(event.startsAt) +
@@ -111,7 +111,7 @@ function renderEventIsland(featuredEvent) {
     ['days', 'hours', 'minutes', 'seconds'].map((unit, index) =>
       (index === 0 ? '' : '<span aria-hidden="true">:</span>') + '<span data-unit="' + unit + '"></span>').join('') +
     '</span></a>' : '';
-  disposeIsland = event ? wireEventCountdowns(island, { onElapsed: () => renderEventIsland(featuredEvent) }) : undefined;
+  disposeIsland = event ? wireEventCountdowns(island, { onElapsed: () => renderEventIsland(false) }) : undefined;
 }
 
 function latest() {
@@ -400,7 +400,7 @@ function render(focus = false) {
   if (page === 'timeline') html = heading(t(page)) + toolbar(['server', 'political', 'diplomacy', 'conflicts', 'technology', 'community']);
   main.innerHTML = html;
   main.dataset.section = page;
-  renderEventIsland(featuredEvent);
+  renderEventIsland(Boolean(featuredEvent) || page === 'events');
   if (featuredEvent) disposeEvents = wireEventCountdowns(main, { onElapsed: render, onTick: sound.countdownTick });
 
   if (page === 'nations' && !current) searchable(newest(nations), matching =>
