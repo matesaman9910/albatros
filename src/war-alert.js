@@ -84,14 +84,13 @@ export function startWarAlert(endpoint, cue, previewCue) {
     button.hidden = false;
     button.dataset.level = dialog.dataset.level = level;
     if (announcement.textContent !== summary) announcement.textContent = summary;
-    button.title = summary;
+    button.setAttribute('aria-label', summary);
     pillLevel.textContent = detailLevel.textContent = level;
     pillStatus.textContent = levelName;
     heading.textContent = levelName + ' · ' + text.levels[level];
     heading.setAttribute('aria-label', text.title + ' ' + level + ' · ' + levelName);
     for (const cell of scaleCells) {
       const step = Number(cell.dataset.level);
-      cell.title = exerciseCodes[step] + ' — ' + text.meanings[step];
       if (cell instanceof HTMLButtonElement) {
         cell.setAttribute('aria-label', 'DEFCON ' + step + ' · ' + exerciseCodes[step]);
         if (step === level) cell.setAttribute('aria-current', 'true');
