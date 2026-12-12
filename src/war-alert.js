@@ -3,27 +3,27 @@ import './war-alert.css';
 const exerciseCodes = ['', 'Cocked Pistol', 'Fast Pace', 'Round House', 'Double Take', 'Fade Out'];
 const words = {
   cs: {
-    title: 'Stupeň připravenosti', close: 'Zavřít', conflict: 'Zobrazit záznam konfliktu',
+    title: 'Riziko války na serveru', close: 'Zavřít', conflict: 'Zobrazit záznam konfliktu',
     preview: 'Přehrát zvuk výstrahy', unavailable: 'Zvuk se nepodařilo přehrát.',
-    levels: ['', 'Maximální připravenost', 'Vysoká připravenost', 'Zvýšená připravenost', 'Zvýšený dohled', 'Běžná připravenost'],
+    levels: ['', 'Rozsáhlá válka', 'Vysoké riziko širší války', 'Zvýšené riziko konfliktu', 'Rostoucí napětí', 'Klid'],
     meanings: [
-      '', 'Administrace je v plné pohotovosti a připravena okamžitě zasáhnout.',
-      'Administrace bedlivě sleduje situaci a je připravena rychle zasáhnout při další eskalaci.',
-      'Část týmu je ve zvýšené pohotovosti a připravuje se na případné zhoršení situace.',
-      'Administrace věnuje zvýšenou pozornost napětí a sleduje jeho vývoj.',
-      'Server funguje v běžném režimu se standardním dohledem.',
+      '', 'Na serveru probíhá rozsáhlá válka, která zasahuje více skupin, států nebo území.',
+      'Hrozí širší válka. Mezi některými skupinami už může probíhat boj a konflikt se může rozšířit.',
+      'Vážné spory nebo místní střety zvyšují riziko, že se do konfliktu zapojí další skupiny.',
+      'Mezi skupinami roste napětí. Riziko širší války je zatím nízké.',
+      'Mezi skupinami panuje klid a riziko širší války je nízké.',
     ],
   },
   en: {
-    title: 'Readiness level', close: 'Close', conflict: 'View conflict record',
+    title: 'Server war risk', close: 'Close', conflict: 'View conflict record',
     preview: 'Play alert sound', unavailable: 'The alert sound could not play.',
-    levels: ['', 'Maximum readiness', 'High readiness', 'Increased readiness', 'Increased monitoring', 'Normal readiness'],
+    levels: ['', 'Major war underway', 'High risk of wider war', 'Elevated conflict risk', 'Rising tensions', 'Calm'],
     meanings: [
-      '', 'Staff are at maximum readiness and prepared to respond immediately.',
-      'Staff are closely monitoring the situation and ready to respond quickly if it escalates.',
-      'Part of the staff team is on increased readiness and preparing for a possible escalation.',
-      'Staff are monitoring areas of tension more closely.',
-      'The server is operating under routine staff monitoring.',
+      '', 'A major war is underway and affects multiple groups, states, or territories on the server.',
+      'A wider war is likely. Some groups may already be fighting, and the conflict could spread.',
+      'Serious disputes or local clashes raise the risk of other groups joining the conflict.',
+      'Tensions between groups are rising. The risk of wider war is still low.',
+      'Relations between groups are calm and the risk of wider war is low.',
     ],
   },
 };
