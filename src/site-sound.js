@@ -1,13 +1,13 @@
 import './site-sound.css';
 
 const storageKey = 'albatros-sound-muted';
-const escalationPitches = [370, 555];
+const warVolume = 10 ** (2.5 / 20);
 const labels = {
   cs: { sound: 'Zvuky webu', mute: 'Vypnout zvuky', unmute: 'Zapnout zvuky' },
   en: { sound: 'Site sounds', mute: 'Mute sounds', unmute: 'Enable sounds' },
 };
 
-export function startSiteSound(button, tickUrl, launchUrl) {
+export function startSiteSound(button, tickUrl, launchUrl, warUrl) {
   let muted = false;
   let language = document.documentElement.lang;
   let audio;
@@ -16,6 +16,8 @@ export function startSiteSound(button, tickUrl, launchUrl) {
   let tickRequest;
   let launchSample;
   let launchRequest;
+  let warRequest;
+  let warSource;
   let pendingWarCue;
   try { muted = localStorage.getItem(storageKey) === 'true'; } catch { /* Optional storage. */ }
 
@@ -41,11 +43,15 @@ export function startSiteSound(button, tickUrl, launchUrl) {
       }
       if (audio.state !== 'running') await audio.resume();
       render();
+      warRequest ??= fetch(warUrl).then(response => {
+        if (!response.ok) throw new Error('War alert sample unavailable');
+        return response.arrayBuffer();
+      }).then(bytes => audio.decodeAudioData(bytes)).catch(() => undefined);
       if (preview) return;
       if (pendingWarCue && audio.state === 'running' && !document.hidden) {
-        const { pitches, expires } = pendingWarCue;
+        const { expires } = pendingWarCue;
         pendingWarCue = undefined;
-        if (Date.now() <= expires) play(pitches, .15, .09);
+        if (Date.now() <= expires) void playWar();
       }
       launchRequest ??= fetch(launchUrl).then(response => {
         if (!response.ok) throw new Error('Launch sample unavailable');
@@ -55,22 +61,11 @@ export function startSiteSound(button, tickUrl, launchUrl) {
     } catch { /* Audio can be blocked by browser settings. */ }
   }
 
-  function play(pitches, duration, volume, preview = false) {
-    if ((!preview && muted) || audio?.state !== 'running') return false;
-    const now = audio.currentTime;
-    pitches.forEach((pitch, index) => {
-      const time = now + index * (duration + .015);
-      const wave = audio.createOscillator();
-      const note = audio.createGain();
-      wave.frequency.value = pitch;
-      note.gain.setValueAtTime(0, time);
-      note.gain.linearRampToValueAtTime(volume, time + duration * .2);
-      note.gain.linearRampToValueAtTime(0, time + duration);
-      wave.connect(note);
-      note.connect(preview ? audio.destination : output);
-      wave.start(time);
-      wave.stop(time + duration);
-    });
+  async function playWar(preview = false) {
+    const buffer = await warRequest;
+    if (!buffer || (!preview && (muted || document.hidden)) || audio?.state !== 'running') return false;
+    warSource?.stop();
+    warSource = playSample(buffer, warVolume, preview);
     return true;
   }
 
@@ -87,19 +82,21 @@ export function startSiteSound(button, tickUrl, launchUrl) {
     playSample(tickSample, 1);
   }
 
-  function playSample(buffer, volume) {
-    if (!buffer || muted || audio?.state !== 'running') return;
+  function playSample(buffer, volume, preview = false) {
+    if (!buffer || (!preview && muted) || audio?.state !== 'running') return;
     const source = audio.createBufferSource();
     const gain = audio.createGain();
     source.buffer = buffer;
     gain.gain.value = volume;
     source.connect(gain);
-    gain.connect(output);
+    gain.connect(preview ? audio.destination : output);
     source.onended = () => {
       source.disconnect();
       gain.disconnect();
+      if (warSource === source) warSource = undefined;
     };
     source.start();
+    return source;
   }
 
   document.addEventListener('click', event => {
@@ -108,7 +105,11 @@ export function startSiteSound(button, tickUrl, launchUrl) {
 
   button.addEventListener('click', () => {
     muted = !muted && audio?.state === 'running';
-    if (muted) pendingWarCue = undefined;
+    if (muted) {
+      pendingWarCue = undefined;
+      warSource?.stop();
+      warSource = undefined;
+    }
     if (output) output.gain.value = Number(!muted);
     try { localStorage.setItem(storageKey, String(muted)); } catch { /* Optional storage. */ }
     render();
@@ -119,16 +120,15 @@ export function startSiteSound(button, tickUrl, launchUrl) {
     render,
     countdownTick,
     launchCue() { playSample(launchSample, .4); },
-    warCue(previous, next) {
+    warCue() {
       if (muted) return;
-      const pitches = next < previous ? escalationPitches : [...escalationPitches].reverse();
-      if (audio?.state === 'running') play(pitches, .15, .09);
-      else pendingWarCue = { pitches, expires: Date.now() + 60_000 };
+      if (audio?.state === 'running') void playWar();
+      else pendingWarCue = { expires: Date.now() + 60_000 };
     },
     async previewWarCue() {
       pendingWarCue = undefined;
       await unlock(true);
-      return play(escalationPitches, .15, .09, true);
+      return playWar(true);
     },
   };
 }

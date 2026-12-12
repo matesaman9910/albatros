@@ -6,11 +6,25 @@ const words = {
     title: 'Stupeň připravenosti', close: 'Zavřít', conflict: 'Zobrazit záznam konfliktu',
     preview: 'Přehrát zvuk výstrahy', unavailable: 'Zvuk se nepodařilo přehrát.',
     levels: ['', 'Maximální připravenost', 'Vysoká připravenost', 'Zvýšená připravenost', 'Zvýšený dohled', 'Běžná připravenost'],
+    meanings: [
+      '', 'Administrace je v plné pohotovosti a připravena okamžitě zasáhnout.',
+      'Administrace bedlivě sleduje situaci a je připravena rychle zasáhnout při další eskalaci.',
+      'Část týmu je ve zvýšené pohotovosti a připravuje se na případné zhoršení situace.',
+      'Administrace věnuje zvýšenou pozornost napětí a sleduje jeho vývoj.',
+      'Server funguje v běžném režimu se standardním dohledem.',
+    ],
   },
   en: {
     title: 'Readiness level', close: 'Close', conflict: 'View conflict record',
     preview: 'Play alert sound', unavailable: 'The alert sound could not play.',
     levels: ['', 'Maximum readiness', 'High readiness', 'Increased readiness', 'Increased monitoring', 'Normal readiness'],
+    meanings: [
+      '', 'Staff are at maximum readiness and prepared to respond immediately.',
+      'Staff are closely monitoring the situation and ready to respond quickly if it escalates.',
+      'Part of the staff team is on increased readiness and preparing for a possible escalation.',
+      'Staff are monitoring areas of tension more closely.',
+      'The server is operating under routine staff monitoring.',
+    ],
   },
 };
 
@@ -26,15 +40,22 @@ export function startWarAlert(endpoint, cue, previewCue) {
   const dialog = document.querySelector('#war-details');
   const cells = [...button.querySelectorAll('[data-level]')];
   const detailScale = dialog.querySelector('.war-detail-scale');
-  detailScale.append(...cells.map(cell => cell.cloneNode(true)));
-  const scaleCells = [...cells, ...detailScale.children];
+  const detailCells = cells.map(cell => {
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.dataset.level = cell.dataset.level;
+    control.textContent = cell.textContent;
+    return control;
+  });
+  detailScale.append(...detailCells);
+  const scaleCells = [...cells, ...detailCells];
   const announcement = button.querySelector('[role="status"]');
   const pill = button.querySelector('.war-pill');
   const pillLevel = pill.querySelector('.war-pill-level');
   const pillStatus = pill.querySelector('.war-pill-status');
   const detailLevel = dialog.querySelector('.war-detail-level');
   const heading = dialog.querySelector('.war-heading');
-  const reason = dialog.querySelector('.war-reason');
+  const meaning = dialog.querySelector('.war-meaning');
   const updated = dialog.querySelector('time');
   const link = dialog.querySelector('.war-link');
   const close = dialog.querySelector('.war-close');
@@ -44,6 +65,14 @@ export function startWarAlert(endpoint, cue, previewCue) {
   let language = document.documentElement.lang;
   let status;
   let reading = false;
+  let selectedLevel;
+  let hoveredLevel;
+
+  function showMeaning(level = hoveredLevel ?? selectedLevel ?? status.level) {
+    const text = words[language];
+    const description = 'DEFCON ' + level + ' · ' + exerciseCodes[level] + ' — ' + text.meanings[level];
+    if (meaning.textContent !== description) meaning.textContent = description;
+  }
 
   function render(nextLanguage = language) {
     language = nextLanguage;
@@ -62,12 +91,17 @@ export function startWarAlert(endpoint, cue, previewCue) {
     heading.setAttribute('aria-label', text.title + ' ' + level + ' · ' + levelName);
     for (const cell of scaleCells) {
       const step = Number(cell.dataset.level);
-      cell.title = exerciseCodes[step] + ' · ' + text.levels[step];
+      cell.title = exerciseCodes[step] + ' — ' + text.meanings[step];
+      if (cell instanceof HTMLButtonElement) {
+        cell.setAttribute('aria-label', 'DEFCON ' + step + ' · ' + exerciseCodes[step]);
+        if (step === level) cell.setAttribute('aria-current', 'true');
+        else cell.removeAttribute('aria-current');
+      }
       cell.classList.toggle('active', step === level);
     }
     close.setAttribute('aria-label', text.close);
     preview.textContent = text.preview;
-    reason.textContent = status.reason[language];
+    showMeaning();
     updated.hidden = updatedAt === null;
     if (updatedAt) {
       updated.dateTime = updatedAt;
@@ -108,7 +142,28 @@ export function startWarAlert(endpoint, cue, previewCue) {
     finally { reading = false; }
   }
 
-  button.addEventListener('click', () => dialog.showModal());
+  for (const cell of detailCells) {
+    const level = Number(cell.dataset.level);
+    cell.addEventListener('pointerenter', () => {
+      hoveredLevel = level;
+      showMeaning();
+    });
+    cell.addEventListener('pointerleave', () => {
+      hoveredLevel = undefined;
+      showMeaning();
+    });
+    cell.addEventListener('focus', () => showMeaning(level));
+    cell.addEventListener('blur', () => showMeaning());
+    cell.addEventListener('click', () => {
+      selectedLevel = level;
+      showMeaning(level);
+    });
+  }
+  button.addEventListener('click', () => {
+    selectedLevel = hoveredLevel = undefined;
+    showMeaning();
+    dialog.showModal();
+  });
   preview.addEventListener('click', async () => {
     previewStatus.textContent = '';
     if (!await previewCue()) previewStatus.textContent = words[language].unavailable;

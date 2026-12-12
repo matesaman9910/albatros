@@ -36,7 +36,7 @@
 .war-pill-level { width: 2.25rem; height: 2.25rem; }
 .war-announcement { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .war-detail-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
-.war-scale span, .war-detail-scale span {
+.war-scale span, .war-detail-scale button {
   display: grid;
   min-height: 2.5rem;
   place-items: center;
@@ -46,12 +46,20 @@
   font: 600 1.08rem var(--mono);
 }
 
-.war-scale span.active, .war-detail-scale span.active {
+.war-scale span.active, .war-detail-scale button.active {
   color: var(--war-tone);
   border-color: var(--war-tone);
   background: color-mix(in srgb, var(--war-tone) 22%, transparent);
   box-shadow: inset 0 0 .65rem color-mix(in srgb, var(--war-tone) 35%, transparent);
 }
+.war-detail-scale button {
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.war-detail-scale button:hover, .war-detail-scale button:focus-visible { border-color: var(--war-tone); }
+.war-meaning { min-height: 4.5em; }
+.war-preview-status:empty { display: none; }
 
 :is(#war-alert, #war-details) [data-level="5"], :is(#war-alert, #war-details)[data-level="5"] { --war-tone: #83baff; }
 :is(#war-alert, #war-details) [data-level="4"], :is(#war-alert, #war-details)[data-level="4"] { --war-tone: #84e4a5; }

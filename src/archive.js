@@ -49,7 +49,7 @@ const t = key => words[key]?.[language === 'en' ? 0 : 1] ?? key;
 const local = value => typeof value === 'string' || typeof value === 'number' ? value : value?.[language] ?? t('unknown');
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const asset = path => import.meta.env.BASE_URL + path;
-const sound = startSiteSound(document.querySelector('#site-sound'), asset('clock-tick.wav'), asset('launch-sound.mp3'));
+const sound = startSiteSound(document.querySelector('#site-sound'), asset('clock-tick.wav'), asset('launch-sound.mp3'), asset('defcon-alarm.mp3'));
 const renderWarAlert = startWarAlert(asset('war-status.json'), sound.warCue, sound.previewWarCue);
 const url = (group, id) => '#' + group + (id ? '/' + encodeURIComponent(id) : '');
 const link = (group, id, label, style = '') => '<a class="' + escape(style) + '" href="' + url(group, id) + '">' + escape(label) + '</a>';
