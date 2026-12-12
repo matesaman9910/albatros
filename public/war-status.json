@@ -1,9 +1,9 @@
 {
-  "level": 5,
-  "updatedAt": null,
+  "level": 4,
+  "updatedAt": "2026-12-12T15:30:57Z",
   "reason": {
-    "cs": "Výchozí stav. Válečný stupeň nastavuje administrace podle dění na serveru.",
-    "en": "Initial level. The server admins set the alert based on events in the world."
+    "cs": "Napětí vzrostlo po útoku jedné skupiny na druhou během boje s drakem v Endu. Napadení hráči zemřeli a jejich předměty shořely.",
+    "en": "Tensions rose after one group attacked another during the End dragon fight. The attacked players died and their items burned."
   },
   "conflictId": null
 }
