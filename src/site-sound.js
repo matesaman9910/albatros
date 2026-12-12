@@ -15,15 +15,17 @@ export function startSiteSound(button, tickUrl, launchUrl) {
   let tickRequest;
   let launchSample;
   let launchRequest;
+  let pendingWarCue;
   try { muted = localStorage.getItem(storageKey) === 'true'; } catch { /* Optional storage. */ }
 
   function render(nextLanguage = language) {
     language = nextLanguage;
     const text = labels[language];
     button.hidden = !window.AudioContext;
-    button.setAttribute('aria-pressed', String(!muted));
+    const enabled = !muted && audio?.state === 'running';
+    button.setAttribute('aria-pressed', String(enabled));
     button.setAttribute('aria-label', text.sound);
-    button.title = muted ? text.unmute : text.mute;
+    button.title = enabled ? text.mute : text.unmute;
   }
 
   async function unlock() {
@@ -31,10 +33,17 @@ export function startSiteSound(button, tickUrl, launchUrl) {
     try {
       if (!audio) {
         audio = new AudioContext();
+        audio.addEventListener('statechange', () => render());
         output = audio.createGain();
         output.connect(audio.destination);
       }
       if (audio.state !== 'running') await audio.resume();
+      render();
+      if (pendingWarCue && audio.state === 'running' && !document.hidden) {
+        const { pitches, expires } = pendingWarCue;
+        pendingWarCue = undefined;
+        if (Date.now() <= expires) play(pitches, .15, .09);
+      }
       launchRequest ??= fetch(launchUrl).then(response => {
         if (!response.ok) throw new Error('Launch sample unavailable');
         return response.arrayBuffer();
@@ -94,7 +103,8 @@ export function startSiteSound(button, tickUrl, launchUrl) {
   }, { capture: true });
 
   button.addEventListener('click', () => {
-    muted = !muted;
+    muted = !muted && audio?.state === 'running';
+    if (muted) pendingWarCue = undefined;
     if (output) output.gain.value = Number(!muted);
     try { localStorage.setItem(storageKey, String(muted)); } catch { /* Optional storage. */ }
     render();
@@ -105,6 +115,11 @@ export function startSiteSound(button, tickUrl, launchUrl) {
     render,
     countdownTick,
     launchCue() { playSample(launchSample, .4); },
-    warCue(previous, next) { play(next < previous ? [370, 555] : [555, 370], .15, .055); },
+    warCue(previous, next) {
+      if (muted) return;
+      const pitches = next < previous ? [370, 555] : [555, 370];
+      if (audio?.state === 'running') play(pitches, .15, .09);
+      else pendingWarCue = { pitches, expires: Date.now() + 60_000 };
+    },
   };
 }
