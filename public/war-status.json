@@ -1,9 +1,9 @@
 {
-  "level": 4,
-  "updatedAt": "2026-12-12T15:30:57Z",
+  "level": 2,
+  "updatedAt": "2026-12-12T17:28:32Z",
   "reason": {
-    "cs": "Napětí vzrostlo po útoku jedné skupiny na druhou během boje s drakem v Endu. Napadení hráči zemřeli a jejich předměty shořely.",
-    "en": "Tensions rose after one group attacked another during the End dragon fight. The attacked players died and their items burned."
+    "cs": "Po útoku během otevření Endu napadená skupina oficiálně vyhlásila válku, zaútočila na základnu druhé skupiny a zničila ji. Administrace posiluje dohled. Provoz serveru pokračuje beze změny, administrace zůstává neutrální a všechna stávající pravidla nadále platí.",
+    "en": "Following the attack during the End launch, the group that was attacked officially declared war and destroyed the other group's base. Staff are increasing monitoring. Server operations continue as usual. The administration remains neutral, and all existing server rules continue to apply."
   },
   "conflictId": null
 }

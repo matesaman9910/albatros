@@ -3,11 +3,11 @@ import './war-alert.css';
 const words = {
   cs: {
     title: 'Válečný stupeň', close: 'Zavřít', conflict: 'Zobrazit záznam konfliktu',
-    levels: ['', 'Probíhá válka', 'Hrozí válka', 'Zvýšené riziko', 'Napětí', 'Klid'],
+    levels: ['', 'Probíhá válka', 'Pohotovost / oranžový stupeň', 'Zvýšené riziko', 'Ostražitost', 'Klid'],
   },
   en: {
     title: 'War alert', close: 'Close', conflict: 'View conflict record',
-    levels: ['', 'War underway', 'War imminent', 'Heightened risk', 'Tension', 'Calm'],
+    levels: ['', 'War underway', 'Alert / Code Orange', 'Heightened risk', 'Vigilant', 'Calm'],
   },
 };
 

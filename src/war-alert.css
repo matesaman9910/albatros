@@ -56,7 +56,7 @@
 :is(#war-alert, #war-details) [data-level="5"], :is(#war-alert, #war-details)[data-level="5"] { --war-tone: #83baff; }
 :is(#war-alert, #war-details) [data-level="4"], :is(#war-alert, #war-details)[data-level="4"] { --war-tone: #84e4a5; }
 :is(#war-alert, #war-details) [data-level="3"], :is(#war-alert, #war-details)[data-level="3"] { --war-tone: #ffda7c; }
-:is(#war-alert, #war-details) [data-level="2"], :is(#war-alert, #war-details)[data-level="2"] { --war-tone: #ff8789; }
+:is(#war-alert, #war-details) [data-level="2"], :is(#war-alert, #war-details)[data-level="2"] { --war-tone: #ffa460; }
 :is(#war-alert, #war-details) [data-level="1"], :is(#war-alert, #war-details)[data-level="1"] { --war-tone: #f5f7fb; }
 
 #war-details {
