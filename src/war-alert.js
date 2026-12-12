@@ -1,6 +1,8 @@
 import './war-alert.css';
 
 const exerciseCodes = ['', 'Cocked Pistol', 'Fast Pace', 'Round House', 'Double Take', 'Fade Out'];
+const timeZone = 'Europe/Prague';
+const offsetFormat = new Intl.DateTimeFormat('en-GB', { timeZone, timeZoneName: 'shortOffset' });
 const words = {
   cs: {
     title: 'Riziko války na serveru', close: 'Zavřít', conflict: 'Zobrazit záznam konfliktu',
@@ -98,10 +100,13 @@ export function startWarAlert(endpoint, cue) {
     showMeaning();
     updated.hidden = updatedAt === null;
     if (updatedAt) {
+      const changedAt = new Date(updatedAt);
+      const offset = offsetFormat.formatToParts(changedAt)
+        .find(part => part.type === 'timeZoneName').value.replace('GMT', 'UTC');
       updated.dateTime = updatedAt;
       updated.textContent = new Intl.DateTimeFormat(language, {
-        dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Prague',
-      }).format(new Date(updatedAt)) + ' · ' + (language === 'cs' ? 'Praha' : 'Prague');
+        dateStyle: 'medium', timeStyle: 'short', timeZone,
+      }).format(changedAt) + ' · ' + offset;
     }
     link.hidden = conflictId === null;
     if (conflictId) link.href = '#conflicts/' + conflictId;
