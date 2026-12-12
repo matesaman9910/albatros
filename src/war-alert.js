@@ -4,7 +4,6 @@ const exerciseCodes = ['', 'Cocked Pistol', 'Fast Pace', 'Round House', 'Double 
 const words = {
   cs: {
     title: 'Riziko války na serveru', close: 'Zavřít', conflict: 'Zobrazit záznam konfliktu',
-    preview: 'Přehrát zvuk výstrahy', unavailable: 'Zvuk se nepodařilo přehrát.',
     levels: ['', 'Rozsáhlá válka', 'Vysoké riziko širší války', 'Zvýšené riziko konfliktu', 'Rostoucí napětí', 'Klid'],
     meanings: [
       '', 'Na serveru probíhá rozsáhlá válka, která zasahuje více skupin, států nebo území.',
@@ -16,7 +15,6 @@ const words = {
   },
   en: {
     title: 'Server war risk', close: 'Close', conflict: 'View conflict record',
-    preview: 'Play alert sound', unavailable: 'The alert sound could not play.',
     levels: ['', 'Major war underway', 'High risk of wider war', 'Elevated conflict risk', 'Rising tensions', 'Calm'],
     meanings: [
       '', 'A major war is underway and affects multiple groups, states, or territories on the server.',
@@ -35,7 +33,7 @@ function validStatus(value) {
     (value.conflictId === null || (typeof value.conflictId === 'string' && /^[A-Z0-9-]+$/.test(value.conflictId)));
 }
 
-export function startWarAlert(endpoint, cue, previewCue) {
+export function startWarAlert(endpoint, cue) {
   const button = document.querySelector('#war-alert');
   const dialog = document.querySelector('#war-details');
   const cells = [...button.querySelectorAll('[data-level]')];
@@ -59,8 +57,6 @@ export function startWarAlert(endpoint, cue, previewCue) {
   const updated = dialog.querySelector('time');
   const link = dialog.querySelector('.war-link');
   const close = dialog.querySelector('.war-close');
-  const preview = dialog.querySelector('.war-preview');
-  const previewStatus = dialog.querySelector('.war-preview-status');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let language = document.documentElement.lang;
   let status;
@@ -99,7 +95,6 @@ export function startWarAlert(endpoint, cue, previewCue) {
       cell.classList.toggle('active', step === level);
     }
     close.setAttribute('aria-label', text.close);
-    preview.textContent = text.preview;
     showMeaning();
     updated.hidden = updatedAt === null;
     if (updatedAt) {
@@ -162,10 +157,6 @@ export function startWarAlert(endpoint, cue, previewCue) {
     selectedLevel = hoveredLevel = undefined;
     showMeaning();
     dialog.showModal();
-  });
-  preview.addEventListener('click', async () => {
-    previewStatus.textContent = '';
-    if (!await previewCue()) previewStatus.textContent = words[language].unavailable;
   });
   link.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });

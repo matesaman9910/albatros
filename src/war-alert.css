@@ -59,7 +59,6 @@
 }
 .war-detail-scale button:hover, .war-detail-scale button:focus-visible { border-color: var(--war-tone); }
 .war-meaning { min-height: 4.5em; }
-.war-preview-status:empty { display: none; }
 
 :is(#war-alert, #war-details) [data-level="5"], :is(#war-alert, #war-details)[data-level="5"] { --war-tone: #83baff; }
 :is(#war-alert, #war-details) [data-level="4"], :is(#war-alert, #war-details)[data-level="4"] { --war-tone: #84e4a5; }

@@ -31,8 +31,8 @@ export function startSiteSound(button, tickUrl, launchUrl, warUrl) {
     button.title = enabled ? text.mute : text.unmute;
   }
 
-  async function unlock(preview = false) {
-    if ((!preview && muted) || !window.AudioContext) return;
+  async function unlock() {
+    if (muted || !window.AudioContext) return;
     try {
       if (!audio) {
         audio = new AudioContext();
@@ -47,7 +47,6 @@ export function startSiteSound(button, tickUrl, launchUrl, warUrl) {
         if (!response.ok) throw new Error('War alert sample unavailable');
         return response.arrayBuffer();
       }).then(bytes => audio.decodeAudioData(bytes)).catch(() => undefined);
-      if (preview) return;
       if (pendingWarCue && audio.state === 'running' && !document.hidden) {
         const { expires } = pendingWarCue;
         pendingWarCue = undefined;
@@ -61,12 +60,11 @@ export function startSiteSound(button, tickUrl, launchUrl, warUrl) {
     } catch { /* Audio can be blocked by browser settings. */ }
   }
 
-  async function playWar(preview = false) {
+  async function playWar() {
     const buffer = await warRequest;
-    if (!buffer || (!preview && (muted || document.hidden)) || audio?.state !== 'running') return false;
+    if (!buffer || muted || document.hidden || audio?.state !== 'running') return;
     warSource?.stop();
-    warSource = playSample(buffer, warVolume, preview);
-    return true;
+    warSource = playSample(buffer, warVolume);
   }
 
   function countdownTick() {
@@ -82,14 +80,14 @@ export function startSiteSound(button, tickUrl, launchUrl, warUrl) {
     playSample(tickSample, 1);
   }
 
-  function playSample(buffer, volume, preview = false) {
-    if (!buffer || (!preview && muted) || audio?.state !== 'running') return;
+  function playSample(buffer, volume) {
+    if (!buffer || muted || audio?.state !== 'running') return;
     const source = audio.createBufferSource();
     const gain = audio.createGain();
     source.buffer = buffer;
     gain.gain.value = volume;
     source.connect(gain);
-    gain.connect(preview ? audio.destination : output);
+    gain.connect(output);
     source.onended = () => {
       source.disconnect();
       gain.disconnect();
@@ -100,7 +98,7 @@ export function startSiteSound(button, tickUrl, launchUrl, warUrl) {
   }
 
   document.addEventListener('click', event => {
-    if (!button.contains(event.target) && !event.target.closest('.war-preview')) void unlock();
+    if (!button.contains(event.target)) void unlock();
   }, { capture: true });
 
   button.addEventListener('click', () => {
@@ -124,11 +122,6 @@ export function startSiteSound(button, tickUrl, launchUrl, warUrl) {
       if (muted) return;
       if (audio?.state === 'running') void playWar();
       else pendingWarCue = { expires: Date.now() + 60_000 };
-    },
-    async previewWarCue() {
-      pendingWarCue = undefined;
-      await unlock(true);
-      return playWar(true);
     },
   };
 }
