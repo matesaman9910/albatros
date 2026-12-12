@@ -1,6 +1,7 @@
 import './site-sound.css';
 
 const storageKey = 'albatros-sound-muted';
+const escalationPitches = [370, 555];
 const labels = {
   cs: { sound: 'Zvuky webu', mute: 'Vypnout zvuky', unmute: 'Zapnout zvuky' },
   en: { sound: 'Site sounds', mute: 'Mute sounds', unmute: 'Enable sounds' },
@@ -28,17 +29,19 @@ export function startSiteSound(button, tickUrl, launchUrl) {
     button.title = enabled ? text.mute : text.unmute;
   }
 
-  async function unlock() {
-    if (muted || !window.AudioContext) return;
+  async function unlock(preview = false) {
+    if ((!preview && muted) || !window.AudioContext) return;
     try {
       if (!audio) {
         audio = new AudioContext();
         audio.addEventListener('statechange', () => render());
         output = audio.createGain();
+        output.gain.value = Number(!muted);
         output.connect(audio.destination);
       }
       if (audio.state !== 'running') await audio.resume();
       render();
+      if (preview) return;
       if (pendingWarCue && audio.state === 'running' && !document.hidden) {
         const { pitches, expires } = pendingWarCue;
         pendingWarCue = undefined;
@@ -52,8 +55,8 @@ export function startSiteSound(button, tickUrl, launchUrl) {
     } catch { /* Audio can be blocked by browser settings. */ }
   }
 
-  function play(pitches, duration, volume) {
-    if (muted || audio?.state !== 'running') return;
+  function play(pitches, duration, volume, preview = false) {
+    if ((!preview && muted) || audio?.state !== 'running') return false;
     const now = audio.currentTime;
     pitches.forEach((pitch, index) => {
       const time = now + index * (duration + .015);
@@ -64,10 +67,11 @@ export function startSiteSound(button, tickUrl, launchUrl) {
       note.gain.linearRampToValueAtTime(volume, time + duration * .2);
       note.gain.linearRampToValueAtTime(0, time + duration);
       wave.connect(note);
-      note.connect(output);
+      note.connect(preview ? audio.destination : output);
       wave.start(time);
       wave.stop(time + duration);
     });
+    return true;
   }
 
   function countdownTick() {
@@ -99,7 +103,7 @@ export function startSiteSound(button, tickUrl, launchUrl) {
   }
 
   document.addEventListener('click', event => {
-    if (!button.contains(event.target)) void unlock();
+    if (!button.contains(event.target) && !event.target.closest('.war-preview')) void unlock();
   }, { capture: true });
 
   button.addEventListener('click', () => {
@@ -117,9 +121,14 @@ export function startSiteSound(button, tickUrl, launchUrl) {
     launchCue() { playSample(launchSample, .4); },
     warCue(previous, next) {
       if (muted) return;
-      const pitches = next < previous ? [370, 555] : [555, 370];
+      const pitches = next < previous ? escalationPitches : [...escalationPitches].reverse();
       if (audio?.state === 'running') play(pitches, .15, .09);
       else pendingWarCue = { pitches, expires: Date.now() + 60_000 };
+    },
+    async previewWarCue() {
+      pendingWarCue = undefined;
+      await unlock(true);
+      return play(escalationPitches, .15, .09, true);
     },
   };
 }

@@ -1,13 +1,16 @@
 import './war-alert.css';
 
+const exerciseCodes = ['', 'Cocked Pistol', 'Fast Pace', 'Round House', 'Double Take', 'Fade Out'];
 const words = {
   cs: {
-    title: 'Válečný stupeň', close: 'Zavřít', conflict: 'Zobrazit záznam konfliktu',
-    levels: ['', 'Probíhá válka', 'Pohotovost / oranžový stupeň', 'Zvýšené riziko', 'Ostražitost', 'Klid'],
+    title: 'Stupeň připravenosti', close: 'Zavřít', conflict: 'Zobrazit záznam konfliktu',
+    preview: 'Přehrát zvuk výstrahy', unavailable: 'Zvuk se nepodařilo přehrát.',
+    levels: ['', 'Maximální připravenost', 'Vysoká připravenost', 'Zvýšená připravenost', 'Zvýšený dohled', 'Běžná připravenost'],
   },
   en: {
-    title: 'War alert', close: 'Close', conflict: 'View conflict record',
-    levels: ['', 'War underway', 'Alert / Code Orange', 'Heightened risk', 'Vigilant', 'Calm'],
+    title: 'Readiness level', close: 'Close', conflict: 'View conflict record',
+    preview: 'Play alert sound', unavailable: 'The alert sound could not play.',
+    levels: ['', 'Maximum readiness', 'High readiness', 'Increased readiness', 'Increased monitoring', 'Normal readiness'],
   },
 };
 
@@ -18,7 +21,7 @@ function validStatus(value) {
     (value.conflictId === null || (typeof value.conflictId === 'string' && /^[A-Z0-9-]+$/.test(value.conflictId)));
 }
 
-export function startWarAlert(endpoint, cue) {
+export function startWarAlert(endpoint, cue, previewCue) {
   const button = document.querySelector('#war-alert');
   const dialog = document.querySelector('#war-details');
   const cells = [...button.querySelectorAll('[data-level]')];
@@ -35,6 +38,8 @@ export function startWarAlert(endpoint, cue) {
   const updated = dialog.querySelector('time');
   const link = dialog.querySelector('.war-link');
   const close = dialog.querySelector('.war-close');
+  const preview = dialog.querySelector('.war-preview');
+  const previewStatus = dialog.querySelector('.war-preview-status');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let language = document.documentElement.lang;
   let status;
@@ -45,21 +50,23 @@ export function startWarAlert(endpoint, cue) {
     if (!status) return;
     const text = words[language];
     const { level, updatedAt, conflictId } = status;
-    const levelName = text.levels[level];
+    const levelName = exerciseCodes[level];
     const summary = 'DEFCON ' + level + ' · ' + levelName;
     button.hidden = false;
     button.dataset.level = dialog.dataset.level = level;
     if (announcement.textContent !== summary) announcement.textContent = summary;
     button.title = summary;
     pillLevel.textContent = detailLevel.textContent = level;
-    pillStatus.textContent = heading.textContent = levelName;
+    pillStatus.textContent = levelName;
+    heading.textContent = levelName + ' · ' + text.levels[level];
     heading.setAttribute('aria-label', text.title + ' ' + level + ' · ' + levelName);
     for (const cell of scaleCells) {
       const step = Number(cell.dataset.level);
-      cell.title = text.levels[step];
+      cell.title = exerciseCodes[step] + ' · ' + text.levels[step];
       cell.classList.toggle('active', step === level);
     }
     close.setAttribute('aria-label', text.close);
+    preview.textContent = text.preview;
     reason.textContent = status.reason[language];
     updated.hidden = updatedAt === null;
     if (updatedAt) {
@@ -102,6 +109,10 @@ export function startWarAlert(endpoint, cue) {
   }
 
   button.addEventListener('click', () => dialog.showModal());
+  preview.addEventListener('click', async () => {
+    previewStatus.textContent = '';
+    if (!await previewCue()) previewStatus.textContent = words[language].unavailable;
+  });
   link.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   document.addEventListener('visibilitychange', refresh);
