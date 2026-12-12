@@ -8,8 +8,9 @@ export function timeRemaining(startsAt, now) {
   };
 }
 
-export function wireEventCountdowns(container, { onElapsed, onTick } = {}) {
+export function wireEventCountdowns(container, { onElapsed, onTick, onStart } = {}) {
   const events = [...container.querySelectorAll('[data-event-start]')].map(card => ({
+    card,
     startsAt: card.dataset.eventStart,
     countdown: card.querySelector('[data-countdown]'),
     elapsed: card.querySelector('[data-elapsed]'),
@@ -24,7 +25,14 @@ export function wireEventCountdowns(container, { onElapsed, onTick } = {}) {
       const started = Date.parse(startsAt) <= now;
       countdown.hidden = started;
       if (elapsed) elapsed.hidden = !started;
-      if (started) continue;
+      if (started) {
+        if (event.wasPending) {
+          event.wasPending = false;
+          onStart?.(event.card);
+        }
+        continue;
+      }
+      event.wasPending = true;
       pending = true;
       const remaining = timeRemaining(startsAt, now);
       if (event.audible && event.seconds !== remaining.seconds) audible = true;

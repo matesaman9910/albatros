@@ -11,7 +11,7 @@ import { wireMap } from './archive-map.js';
 import { wireEventCountdowns } from './events.js';
 import { startWarAlert } from './war-alert.js';
 import { startSiteSound } from './site-sound.js';
-import events from '../data/events.json';
+import scheduledEvents from '../data/events.json';
 import nations from '../data/nations.json';
 import diplomacy from '../data/diplomacy.json';
 import conflicts from '../data/conflicts.json';
@@ -25,6 +25,9 @@ const records = new Map(recordGroups.flatMap(group => data[group].map(record => 
 const nav = ['overview', 'rules', 'staff', 'events', 'map', 'archives', 'nations', 'diplomacy', 'conflicts', 'timeline'];
 const navLabels = { rules: 'navRules', events: 'navEvents', timeline: 'navTimeline' };
 const main = document.querySelector('#content');
+const launchDemo = import.meta.env.DEV && new URLSearchParams(location.search).has('launch-demo');
+let events = scheduledEvents;
+let launchPlayed;
 let language = 'cs';
 let disposeMap;
 let disposeEvents;
@@ -46,7 +49,7 @@ const t = key => words[key]?.[language === 'en' ? 0 : 1] ?? key;
 const local = value => typeof value === 'string' || typeof value === 'number' ? value : value?.[language] ?? t('unknown');
 const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const asset = path => import.meta.env.BASE_URL + path;
-const sound = startSiteSound(document.querySelector('#site-sound'), asset('clock-tick.wav'));
+const sound = startSiteSound(document.querySelector('#site-sound'), asset('clock-tick.wav'), asset('launch-sound.mp3'));
 const renderWarAlert = startWarAlert(asset('war-status.json'), sound.warCue);
 const url = (group, id) => '#' + group + (id ? '/' + encodeURIComponent(id) : '');
 const link = (group, id, label, style = '') => '<a class="' + escape(style) + '" href="' + url(group, id) + '">' + escape(label) + '</a>';
@@ -139,7 +142,19 @@ function eventTimer() {
 function eventOverview(event) {
   return '<section class="hero event-hero" data-event-start="' + escape(event.startsAt) + '" data-event-sound aria-labelledby="featured-event-title">' +
     '<h1 id="featured-event-title">' + escape(local(event.title)) + '</h1>' +
-    eventDate(event.startsAt) + eventTimer() + link('events', event.id, t('navEvents'), 'button') + '</section>';
+    eventDate(event.startsAt) + eventTimer() + openedMessage(event) + link('events', event.id, t('navEvents'), 'button') + '</section>';
+}
+
+function openedMessage(event) {
+  return '<p class="event-opened" data-elapsed role="status" hidden>' +
+    escape(event.opened ? local(event.opened) : t('eventElapsed')) + '</p>';
+}
+
+function showLaunch(card) {
+  card.classList.add('event-just-opened');
+  if (launchPlayed === card.dataset.eventStart || document.hidden) return;
+  launchPlayed = card.dataset.eventStart;
+  sound.launchCue();
 }
 
 function eventsView() {
@@ -154,7 +169,7 @@ function eventsView() {
     '" data-event-start="' + escape(event.startsAt) + '"' + (event.featureOnHome ? ' data-event-sound' : '') +
     '><div class="event-info"><h2>' + escape(local(event.title)) +
     '</h2>' + eventDate(event.startsAt) + say(local(event.description)) + eventTimer() +
-    '<p data-elapsed role="status" hidden>' + escape(t('eventElapsed')) + '</p></div>' +
+    openedMessage(event) + '</div>' +
     (event.image ? '<img class="event-art" src="' + escape(asset(event.image)) + '" alt="" width="720" height="900" decoding="async">' : '') +
     '</article>'
   ).join('') : empty('eventEmpty'));
@@ -400,8 +415,43 @@ function render(focus = false) {
   if (page === 'timeline') html = heading(t(page)) + toolbar(['server', 'political', 'diplomacy', 'conflicts', 'technology', 'community']);
   main.innerHTML = html;
   main.dataset.section = page;
+  if (launchDemo) {
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'button launch-demo-button';
+    replay.textContent = language === 'cs' ? 'Přehrát ukázku · 8 s' : 'Play launch preview · 8s';
+    replay.addEventListener('click', () => {
+      const demoStartedAt = new Date(Date.now() + 8000).toISOString();
+      events = scheduledEvents.map(event => event.featureOnHome ? { ...event, startsAt: demoStartedAt } : event);
+      if (page !== 'overview' && page !== 'events') location.hash = 'overview';
+      else render();
+    });
+    main.prepend(replay);
+  }
   renderEventIsland(Boolean(featuredEvent) || page === 'events');
-  if (featuredEvent) disposeEvents = wireEventCountdowns(main, { onElapsed: render, onTick: sound.countdownTick });
+  if (featuredEvent) {
+    const countdown = wireEventCountdowns(main, {
+      onTick: sound.countdownTick,
+      onStart: showLaunch,
+      onElapsed() {
+        const reveal = main.querySelector('.event-just-opened');
+        if (!reveal) return render();
+        const settle = window.setTimeout(() => {
+          reveal.classList.add('event-leaving');
+          const restore = window.setTimeout(() => {
+            render();
+            if (!reducedMotion.matches) main.querySelector('.hero')?.animate(
+              [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+              { duration: 450, easing: 'ease-out' },
+            );
+          }, reducedMotion.matches ? 0 : 480);
+          disposeEvents = () => window.clearTimeout(restore);
+        }, 4200);
+        disposeEvents = () => window.clearTimeout(settle);
+      },
+    });
+    disposeEvents = countdown;
+  }
 
   if (page === 'nations' && !current) searchable(newest(nations), matching =>
     matching.length ? '<div class="cards">' + matching.map(nationCard).join('') + '</div>' : empty(), nationMatches);
@@ -414,7 +464,10 @@ function render(focus = false) {
   main.querySelector('#snapshot')?.addEventListener('change', event => { location.hash = url('map', event.target.value); });
   if (page === 'map') disposeMap = wireMap(main);
   if (page === 'events') {
-    disposeEvents = wireEventCountdowns(main, { onTick: sound.countdownTick });
+    disposeEvents = wireEventCountdowns(main, {
+      onTick: sound.countdownTick,
+      onStart: card => { if (card.hasAttribute('data-event-sound')) showLaunch(card); },
+    });
     const card = id && document.getElementById(id);
     if (card?.matches('.event-card') && focus) {
       card.tabIndex = -1;

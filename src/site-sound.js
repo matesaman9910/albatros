@@ -6,13 +6,15 @@ const labels = {
   en: { sound: 'Site sounds', mute: 'Mute sounds', unmute: 'Enable sounds' },
 };
 
-export function startSiteSound(button, tickUrl) {
+export function startSiteSound(button, tickUrl, launchUrl) {
   let muted = false;
   let language = document.documentElement.lang;
   let audio;
   let output;
   let tickSample;
   let tickRequest;
+  let launchSample;
+  let launchRequest;
   try { muted = localStorage.getItem(storageKey) === 'true'; } catch { /* Optional storage. */ }
 
   function render(nextLanguage = language) {
@@ -33,6 +35,11 @@ export function startSiteSound(button, tickUrl) {
         output.connect(audio.destination);
       }
       if (audio.state !== 'running') await audio.resume();
+      launchRequest ??= fetch(launchUrl).then(response => {
+        if (!response.ok) throw new Error('Launch sample unavailable');
+        return response.arrayBuffer();
+      }).then(bytes => audio.decodeAudioData(bytes)).then(buffer => { launchSample = buffer; })
+        .catch(() => { /* Keep the reveal working if audio is unavailable. */ });
     } catch { /* Audio can be blocked by browser settings. */ }
   }
 
@@ -64,10 +71,21 @@ export function startSiteSound(button, tickUrl) {
         .catch(() => { /* Keep the countdown working if audio is unavailable. */ });
       return;
     }
+    playSample(tickSample, 1);
+  }
+
+  function playSample(buffer, volume) {
+    if (!buffer || muted || audio?.state !== 'running') return;
     const source = audio.createBufferSource();
-    source.buffer = tickSample;
-    source.connect(output);
-    source.onended = () => source.disconnect();
+    const gain = audio.createGain();
+    source.buffer = buffer;
+    gain.gain.value = volume;
+    source.connect(gain);
+    gain.connect(output);
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
     source.start();
   }
 
@@ -86,6 +104,7 @@ export function startSiteSound(button, tickUrl) {
   return {
     render,
     countdownTick,
+    launchCue() { playSample(launchSample, .4); },
     warCue(previous, next) { play(next < previous ? [370, 555] : [555, 370], .15, .055); },
   };
 }
