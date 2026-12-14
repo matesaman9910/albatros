@@ -263,5 +263,114 @@
       "en": "Švýcarské smrčiny and Skupina (bez jmena) signed a peace treaty on 6 December. It took effect immediately, formally ending the raid dispute and requiring both parties to cease hostilities and maintain peaceful relations. The treaty calls for the State to provide 1× Template Upgrade and 32× emeralds, and for the Group to provide 20× diamonds.",
       "cs": "Švýcarské smrčiny a Skupina (bez jmena) podepsaly 6. prosince mírovou smlouvu. Podpisem vstoupila okamžitě v platnost, formálně ukončila spor a zavázala obě strany k ukončení nepřátelských akcí a udržování mírových vztahů. Stát má podle smlouvy předat 1× Template Upgrade a 32× smaragdů a skupina má předat 20× diamantů."
     }
+  },
+  {
+    "id": "EVT-015",
+    "eventDate": "2026-12-12",
+    "recordedDate": "2026-12-12",
+    "createdDate": "2026-12-14",
+    "updatedDate": "2026-12-14",
+    "verification": "documented",
+    "status": "current",
+    "related": [
+      "EVT-016",
+      "EVT-013"
+    ],
+    "sources": [
+      "server-log-2026-12-12"
+    ],
+    "kind": "server",
+    "title": {
+      "en": "The End opens and the dragon falls",
+      "cs": "Otevření Endu a porážka draka"
+    },
+    "description": {
+      "en": "Nine players entered the End within 32 seconds of the first recorded entry. Five minutes and 45 seconds after that first entry, TONIK_CZ earned Free the End. Before 17:00, players had reached an End city and obtained the first recorded Elytra. The server peaked at 13 simultaneous players at 16:17, the highest count in the logs reviewed from 28 November to 14 December.",
+      "cs": "Během 32 sekund od prvního zaznamenaného vstupu se do Endu dostalo devět hráčů. Za 5 minut a 45 sekund od prvního vstupu získal TONIK_CZ za porážku draka pokrok Free the End. Ještě před 17. hodinou hráči objevili město v Endu a získali první zaznamenanou elytru. V 16:17 bylo na serveru současně 13 hráčů, nejvíce v prozkoumaných záznamech od 28. listopadu do 14. prosince."
+    },
+    "milestones": [
+      {
+        "time": "16:25:07",
+        "player": "Machr02",
+        "label": {
+          "en": "Entered the End",
+          "cs": "Vstup do Endu"
+        }
+      },
+      {
+        "time": "16:26:44",
+        "player": "Pavelsipal",
+        "label": {
+          "en": "Collected dragon’s breath",
+          "cs": "Získání dračího dechu"
+        }
+      },
+      {
+        "time": "16:30:52",
+        "player": "TONIK_CZ",
+        "label": {
+          "en": "Earned Free the End",
+          "cs": "Porážka draka (Free the End)"
+        }
+      },
+      {
+        "time": "16:31:16",
+        "player": "oliq_smoliq",
+        "label": {
+          "en": "Obtained the dragon egg",
+          "cs": "Získání dračího vejce"
+        }
+      },
+      {
+        "time": "16:32:47",
+        "player": "LightYagummyBear",
+        "label": {
+          "en": "Traversed an End gateway",
+          "cs": "Průchod branou Endu"
+        }
+      },
+      {
+        "time": "16:53:01",
+        "player": "LightYagummyBear",
+        "label": {
+          "en": "Reached an End city",
+          "cs": "Objevení města v Endu"
+        }
+      },
+      {
+        "time": "16:54:08",
+        "player": "LightYagummyBear",
+        "label": {
+          "en": "Obtained Elytra",
+          "cs": "Získání elytry"
+        }
+      }
+    ]
+  },
+  {
+    "id": "EVT-016",
+    "eventDate": "2026-12-12",
+    "recordedDate": "2026-12-12",
+    "createdDate": "2026-12-14",
+    "updatedDate": "2026-12-14",
+    "verification": "documented",
+    "status": "current",
+    "related": [
+      "WAR-001",
+      "EVT-015"
+    ],
+    "sources": [
+      "server-log-2026-12-12",
+      "war-announcement-2026-12-12"
+    ],
+    "kind": "conflicts",
+    "title": {
+      "en": "Battle in the End and declaration of war",
+      "cs": "Bitva v Endu a vyhlášení války"
+    },
+    "description": {
+      "en": "The first recorded PvP death came at 16:25:45, just 38 seconds after the first entry into the End. A second followed at 16:27:05, while the dragon was still alive. Later that day, the server announced that the group attacked during the fight had declared war and destroyed the opposing group’s base.",
+      "cs": "První úmrtí v boji mezi hráči zaznamenal server v 16:25:45, pouhých 38 sekund po prvním vstupu do Endu. Druhé následovalo v 16:27:05, ještě před porážkou draka. Později téhož dne správa serveru oznámila, že napadená skupina vyhlásila válku a zničila základnu druhé skupiny."
+    }
   }
 ]

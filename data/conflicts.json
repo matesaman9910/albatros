@@ -86,5 +86,48 @@
     "peaceAgreements": [
       "DIP-002"
     ]
+  },
+  {
+    "id": "WAR-001",
+    "eventDate": "2026-12-12",
+    "recordedDate": "2026-12-12",
+    "createdDate": "2026-12-14",
+    "updatedDate": "2026-12-14",
+    "verification": "documented",
+    "status": "active",
+    "related": [
+      "EVT-016",
+      "EVT-015"
+    ],
+    "sources": [
+      "war-announcement-2026-12-12",
+      "server-log-2026-12-12"
+    ],
+    "kind": "war",
+    "title": {
+      "en": "War following the battle in the End",
+      "cs": "Válka po bitvě v Endu"
+    },
+    "description": {
+      "en": "According to the server announcement, the group attacked during the dragon fight formally declared war and destroyed the other group’s base. ALBATROS raised the alert level from DEFCON 4 to DEFCON 2. The administration remained neutral and the server rules stayed in force.",
+      "cs": "Podle oznámení správy serveru skupina napadená při boji s drakem oficiálně vyhlásila válku a zničila základnu druhé skupiny. ALBATROS zvýšil stupeň pohotovosti z DEFCON 4 na DEFCON 2. Administrace zůstala neutrální a pravidla serveru platila beze změny."
+    },
+    "start": "2026-12-12",
+    "end": null,
+    "participants": [],
+    "otherParty": {
+      "en": "Two player groups whose names have not been confirmed",
+      "cs": "Dvě hráčské skupiny, jejichž názvy nebyly potvrzeny"
+    },
+    "causes": {
+      "en": "An attack during the dragon fight on the opening day of the End.",
+      "cs": "Útok během boje s drakem v den otevření Endu."
+    },
+    "majorEvents": [
+      "EVT-016"
+    ],
+    "territorialChanges": [],
+    "outcome": null,
+    "peaceAgreements": []
   }
 ]

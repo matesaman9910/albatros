@@ -194,6 +194,7 @@ function searchable(entries, draw, matcher = (record, filter) => filter === 'all
   const results = main.querySelector('#filtered');
   const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase();
   const indexed = entries.map(record => [record, normalize([record.id, title(record), local(record.description),
+    ...(record.milestones ?? []).flatMap(item => [item.player, local(item.label)]),
     record.declaration, local(record.claim), ...(record.formerNames ?? []), ...(record.related ?? []).map(id => {
       const match = records.get(id);
       return match && title(match.record);
@@ -260,10 +261,13 @@ function recordCard(record, selected) {
   const status = record.status === 'current' ? '' : badge(t(record.status), record.status);
   let supplemental = '';
   if (records.get(record.id).group === 'conflicts') {
-    const participants = [...(record.participants ?? []), ...(record.otherParty ? [record.otherParty] : [])];
+    const participants = [...(record.participants ?? []), ...(record.otherParty ? [local(record.otherParty)] : [])];
     supplemental = facts([['participants', listed(participants, party => records.has(party) ? recordLink(party) : escape(party))], ['start', time(record.start)], ['end', time(record.end)],
       ['causes', escape(local(record.causes))], ['majorEvents', listed(record.majorEvents)], ['territorialChanges', listed(record.territorialChanges, item => escape(local(item)))],
       ['outcome', escape(local(record.outcome))], ['peaceAgreements', listed(record.peaceAgreements)]]);
+  } else if (record.milestones?.length) {
+    supplemental = '<h3>' + escape(t('firstMilestones')) + '</h3>' + listed(record.milestones, item =>
+      '<strong>' + escape(item.time) + '</strong> · ' + escape(local(item.label)) + ' — ' + escape(item.player));
   } else if (record.kind === 'peace' && record.terms) {
     const { ceasefire, compensation, exchange } = record.terms;
     supplemental = '<h3>' + escape(t('ceasefire')) + '</h3>' + say(local(ceasefire)) +

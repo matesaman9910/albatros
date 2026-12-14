@@ -34,5 +34,13 @@
   "peace-treaty-2026-12-06": {
     "en": "Treaty terms and signing confirmation supplied for the ALBATROS archive, 6 December 2026",
     "cs": "Podmínky smlouvy a potvrzení podpisu poskytnuté archivu ALBATROS, 6. prosince 2026"
+  },
+  "server-log-2026-12-12": {
+    "en": "ALBATROS server log, 12 December 2026. Times in UTC+1.",
+    "cs": "Herní záznam ALBATROSU z 12. prosince 2026. Časy jsou uvedeny v UTC+1."
+  },
+  "war-announcement-2026-12-12": {
+    "en": "ALBATROS public announcement of the declaration of war, 12 December 2026",
+    "cs": "Veřejné oznámení ALBATROSU o vyhlášení války z 12. prosince 2026"
   }
 }
